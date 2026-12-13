@@ -9,7 +9,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 # FIX FOR BAD CRYPTOGRAPHIC PRACTICE USE DJANGO TOOLS TO HASH AND CHECK PASSWORDS NO PLAINTEXT
-# from django.contrib.auth.hashers import check_password, make_password
+from django.contrib.auth.hashers import check_password, make_password
 
 #LOGGER TO FIX SECURITY AND MONITORING FLAW TO LOG FAILED LOG IN ATTEMPTS AMONG OTHER THINGS
 #logger = logging.getLogger(__name__)
@@ -28,6 +28,7 @@ def register_view(request):
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
 
+
         if not username or not password:
             #FLAW BAD LOGGING/SECURITY ALERT PRACTICES NOT LETTING USER KNOW OF ERRORS
             #error = "Enter a username and password."
@@ -44,18 +45,21 @@ def register_view(request):
                 pass
                 #error = " ".join(validation_error.messages)
             else:
+                print(f"NEW USER {username} created with password {password} ")
                 with closing(_database_connection()) as database:
                     try:
                         with database:
                             cursor = database.execute(
                                 "INSERT INTO users (username, password) VALUES (?, ?)",
                                 (username, password),
-                                # Secure alternative: (username, make_password(password))
+                                #FIX FOR FLAW CRYPTOGRAPHY USE INSTEAD OF ABOVE PARAMETERS TO HASH:
+                                #(username, make_password(password))
                             )
+
                     except:
                         pass
                         #FLAW BAD LOGGING/SECURITY ALERT PRACTICES NOT LETTING USER KNOW OF ERRORS
-                        #error = "That username is already taken."
+                        error = "That username is already taken."
                     else:
                         request.session.cycle_key()
                         request.session["user_id"] = cursor.lastrowid
@@ -83,9 +87,12 @@ def login_view(request):
             (username,),
             ).fetchone()
 
+        #FLAW CRYPTOGRAPHIC FAILURE NO HASHING
         if user is not None and password == user["password"]:
-            #FLAW CRYPTOGRAPHIC FAILURES
-            #Secure alternative: check_password(password, user["password"])
+            print("THIS IS AN UNENCRYPTED PASSWORD THAT'S PRINTED", password)
+            #FIX FOR FLAW CRYPTOGRAPHIC FAILURES
+            #check_password(password, user["password"])
+            #print("THIS IS AN ENCRYPTED PASSWORD THAT'S PRINTED", user["password"])
 
 
             request.session.cycle_key()
@@ -106,7 +113,13 @@ def logout_view(request):
     #FLAW: AUTHENTICATION AND IDENTIFICATION FAILURES NOT FLUSHING SESSION AFTER LOGOUT
     #EXPOSES TO FIXATION ATTACKS AMONG OTHER THINGS
     #FIX: FLUSH SESSION
-    #request.session.flush()
+    flush = False
+    #flush = True
+    if flush:
+        request.session.flush()
+        print("SESSION KEY THAT HAS BEEN DELETED ON LOGOUT:" , request.session.session_key)
+    else:
+        print("SESSION KEY THAT IS DELETED ON LOGOUT:" , request.session.session_key)
     return redirect("login")
 
 

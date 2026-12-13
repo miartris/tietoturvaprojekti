@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your tasks - TODOAPP</title>
+</head>
+<body>
+  <header>
+    <h1>Your tasks</h1>
+    <p>Signed in as {{ username }}.</p>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit">Log out</button>
+    </form>
+  </header>
+
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+  <form method="post" action="{% url 'todo' %}">
+    {% csrf_token %}
+    <label for="content">New task</label>
+    <input id="content" name="content" type="text" required>
+    <button type="submit" name="action" value="add">Add task</button>
+  </form>
+
+  <ul>
+    {% for task in tasks %}
+      <li>
+        <a href="{% url 'task_detail' task.id %}">{{ task.content }}</a>
+        <form method="post" action="{% url 'todo' %}" style="display: inline">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="task_id" value="{{ task.id }}">
+          <button type="submit">Delete</button>
+        </form>
+      </li>
+    {% empty %}
+      <li>No tasks yet.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

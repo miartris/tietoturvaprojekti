@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TODOAPP</title>
+</head>
+<body>
+  {% if task %}
+    <h1>{{ task.content }}</h1>
+  {% else %}
+    <h1>Task not found</h1>
+  {% endif %}
+  <p><a href="{% url 'todo' %}">Back to your tasks</a></p>
+</body>
+</html>
